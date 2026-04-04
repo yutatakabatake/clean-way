@@ -31,8 +31,7 @@ export async function createUser(req, res) {
             });
         }
 
-        const email = req.body.email;
-        const password = req.body.password;
+        const { email, password } = req.body;
 
         const password_hash = await bcrypt.hash(password, saltRounds);
         const userData = { email: email, password: password_hash };
