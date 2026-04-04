@@ -8,7 +8,7 @@ export async function getUser(userData) {
         WHERE email = $1`,
         [email]);
 
-    return rows;
+    return rows[0];
 }
 
 export async function createUser(userData) {
