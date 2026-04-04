@@ -5,7 +5,7 @@ import { getUser, createUser } from '../controllers/userControllers.js';
 const userRouter = express.Router();
 
 userRouter.get('/user', getUser);
-userRouter.post('/register',
+userRouter.post('/user/register',
     body('email').isEmail().notEmpty().escape(),
     body('password').isLength({ min: 6 }).notEmpty().escape(),
     createUser
