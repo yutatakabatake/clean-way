@@ -1,6 +1,7 @@
 import { validationResult } from "express-validator";
 import * as userServices from "../services/userServices.js";
 import bcrypt from 'bcrypt';
+import jwt from "jsonwebtoken";
 
 const saltRounds = 10;
 
@@ -37,7 +38,17 @@ export async function createUser(req, res) {
         const userData = { email: email, password: password_hash };
 
         const newUser = await userServices.createUser(userData);
-        res.status(201).json(newUser);
+
+        const token = jwt.sign(
+            { email }, 'SECRET_KEY', { expiresIn: '24h' }
+        );
+        res.status(201).json({
+            token: token,
+            user: {
+                id: newUser.id,
+                email: newUser.email,
+            }
+        });
     } catch (error) {
         console.error(error);
         res.status(500).json({ error: 'Internal Server Error' });
