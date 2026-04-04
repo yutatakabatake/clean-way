@@ -2,8 +2,16 @@ import { validationResult } from "express-validator";
 import * as userServices from "../services/userServices.js";
 import bcrypt from 'bcrypt';
 import jwt from "jsonwebtoken";
+import Redis from 'ioredis';
 
 const saltRounds = 10;
+const COOKIE_OPTIONS = {
+    httpOnly: true, // JSからアクセス不可
+    secure: process.env.NODE_ENV === "production", // HTTPSのみ
+    sameSite: "lax", // CSRF対策
+    maxAge: 7 * 24 * 60 * 60 * 1000, // 7日間
+};
+const redis = new Redis();
 
 export async function createUser(req, res) {
     try {
@@ -66,12 +74,34 @@ export async function loginUser(req, res) {
             ]);
         }
 
-        const token = jwt.sign(
-            { email }, "SECRET_KEY", { expiresIn: 60 }
+        const payload = { id: user.id, email: user.email };
+        // short life
+        const accessToken = jwt.sign(
+            payload,
+            "ACCESS_SECRET_KEY",
+            { expiresIn: '15m' }
+        );
+        // long life
+        const refreshToken = jwt.sign(
+            payload,
+            "REFRESH_SECRET_KEY",
+            { expiresIn: '7d' }
         );
 
+        // RedisにRTまたはセッション状態を保存する処理をここに挟む
+        await redis.set(
+            `refresh_token:${user.id}`,
+            refreshToken,
+            "EX",
+            7 * 24 * 60 * 60
+        );
+
+        // レスポンス設定
+        // RTはHttpOnly Cookieへ
+        res.cookie("refreshToken", refreshToken, COOKIE_OPTIONS);
+
         res.status(200).json({
-            token: token,
+            accessToken: accessToken,
             user: {
                 id: user.id,
                 email: user.email
