@@ -1,6 +1,6 @@
 import express from 'express';
 import { body } from "express-validator";
-import { createUser, loginUser } from '../controllers/userControllers.js';
+import { createUser, loginUser, refreshAccessToken } from '../controllers/userControllers.js';
 
 const userRouter = express.Router();
 
@@ -10,5 +10,6 @@ userRouter.post('/user/register',
     createUser
 );
 userRouter.post('/user/login', loginUser);
+userRouter.post('/user/refresh', refreshAccessToken);
 
 export default userRouter;

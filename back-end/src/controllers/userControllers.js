@@ -113,3 +113,33 @@ export async function loginUser(req, res) {
         res.status(500).json({ error: 'Internal Server Error' });
     }
 }
+
+export async function refreshAccessToken(req, res) {
+    const refreshToken = req.cookies.refreshToken;
+
+    if (!refreshToken) {
+        return res.status(401).json({ message: "No refresh token provided" });
+    }
+
+    try {
+        // Refresh Tokenを検証
+        const decoded = jwt.verify(refreshToken, "REFRESH_SECRET_KEY");
+
+        // Redis上のRT有効性チェック
+        const storedToken = await redis.get(`refresh_token:${decoded.id}`);
+        if (storedToken !== refreshToken) throw new Error('Invalid Token');
+
+        //  有効なら、新しい Access Token を発行
+        const newAccessToken = jwt.sign(
+            { id: decoded.id, email: decoded.email },
+            "ACCESS_SECRET_KEY",
+            { expiresIn: '15m' }
+        );
+
+        res.json({ accessToken: newAccessToken });
+    } catch (error) {
+        console.error(error);
+        return res.status(403).json({ message: "Invalid refresh token" });
+
+    }
+}
