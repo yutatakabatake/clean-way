@@ -4,6 +4,6 @@ import checkAuth from '../middleware/checkAuth.js';
 
 const statsRouter = express.Router();
 
-statsRouter.get('/stats/:id', checkAuth, getUserStats);
+statsRouter.get('/stats', checkAuth, getUserStats);
 
 export default statsRouter;

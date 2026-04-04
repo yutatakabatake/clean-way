@@ -1,27 +1,27 @@
 import jwt from "jsonwebtoken";
 
 function checkAuth(req, res, next) {
-
-    const token = req.header("x-auth-token");
-
+    const authHeader = req.header("Authorization");
+    const token = authHeader && authHeader.split(' ')[1];
     if (!token) {
-        res.status(400).json([
+        res.status(401).json([
             {
                 message: "No permission"
             }
         ])
-    } else {
-        try {
-            jwt.verify(token, "ACCESS_SECRET_KEY");
-            next();
-        } catch (error) {
-            return res.status(400).json([
-                {
-                    message: "Unmatch token"
-                }
-            ]);
-        }
+    }
 
+    try {
+        const decoded = jwt.verify(token, "ACCESS_SECRET_KEY");
+        req.user = decoded;
+        next();
+    } catch (error) {
+        console.error(error);
+        return res.status(400).json([
+            {
+                message: "Unmatch token"
+            }
+        ]);
     }
 }
 

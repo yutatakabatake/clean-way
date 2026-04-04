@@ -2,7 +2,7 @@ import * as statsServices from "../services/statsServices.js";
 
 export async function getUserStats(req, res) {
     try {
-        const userId = req.params.id;
+        const userId = req.user.id;
         const userStats = await statsServices.getUserStats(userId);
         res.status(201).json(userStats);
     } catch (error) {
