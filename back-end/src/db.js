@@ -15,4 +15,8 @@ pool.on('error', (err) => {
 
 const query = async (text, params) => await pool.query(text, params);
 
+// ★ トランザクションなどで「コネクションを保持」したい時用
+const getClient = async () => await pool.connect();
+
+export { getClient };
 export default query;
