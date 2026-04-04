@@ -57,8 +57,6 @@ export async function loginUser(req, res) {
             ]);
         }
 
-        console.log(user);
-
         const isMatch = await bcrypt.compare(password, user.password_hash);
         if (!isMatch) {
             return res.status(400).json([
