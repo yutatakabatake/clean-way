@@ -5,7 +5,7 @@ import checkAuth from '../middleware/checkAuth.js';
 const statsRouter = express.Router();
 
 statsRouter.get('/stats', checkAuth, getUserStats);
-statsRouter.post('/stats/craving', checkAuth, addCravingCount);
-statsRouter.post('/stats/resisted', checkAuth, addResistedCount);
+statsRouter.put('/stats/craving', checkAuth, addCravingCount);
+statsRouter.put('/stats/resisted', checkAuth, addResistedCount);
 
 export default statsRouter;
