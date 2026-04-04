@@ -24,3 +24,14 @@ export async function addCravingCount(userId) {
 
     return rows[0];
 }
+
+export async function addResistedCount(userId) {
+    const { rows } = await query(`
+        UPDATE stats
+        SET resisted_count = resisted_count + 1
+        WHERE user_id = $1
+        RETURNING id, user_id, last_violation_at, craving_count, resisted_count`,
+        [userId]);
+
+    return rows[0];
+}
