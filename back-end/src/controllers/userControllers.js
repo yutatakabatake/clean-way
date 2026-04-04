@@ -54,3 +54,48 @@ export async function createUser(req, res) {
         res.status(500).json({ error: 'Internal Server Error' });
     }
 }
+
+export async function loginUser(req, res) {
+    try {
+        const { email, password } = req.body;
+        if (!email || !password) {
+            return res.status(400).json({ message: "No data provided" });
+        }
+
+        const user = await userServices.getUser({ email: email, password: password });
+        if (!user) {
+            return res.status(400).json([
+                {
+                    message: "This user does not exist"
+                }
+            ]);
+        }
+
+        console.log(user);
+
+        const isMatch = await bcrypt.compare(password, user.password_hash);
+        if (!isMatch) {
+            return res.status(400).json([
+                {
+                    message: "Password is incorrect"
+                }
+            ]);
+        }
+
+        const token = jwt.sign(
+            { email }, "SECRET_KEY", { expiresIn: 60 }
+        );
+
+        res.status(200).json({
+            token: token,
+            user: {
+                id: user.id,
+                email: user.email
+            }
+        });
+
+    } catch (error) {
+        console.error(error);
+        res.status(500).json({ error: 'Internal Server Error' });
+    }
+}
