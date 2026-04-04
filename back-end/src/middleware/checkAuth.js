@@ -12,7 +12,7 @@ function checkAuth(req, res, next) {
         ])
     } else {
         try {
-            jwt.verify(token, "SECRET_KEY");
+            jwt.verify(token, "ACCESS_SECRET_KEY");
             next();
         } catch (error) {
             return res.status(400).json([

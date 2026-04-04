@@ -34,7 +34,7 @@ export async function createUser(req, res) {
         const newUser = await userServices.createUser(userData);
 
         const token = jwt.sign(
-            { email }, 'SECRET_KEY', { expiresIn: '24h' }
+            { email }, 'ACCESS_SECRET_KEY', { expiresIn: '24h' }
         );
         res.status(201).json({
             token: token,
