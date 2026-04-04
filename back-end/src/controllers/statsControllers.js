@@ -10,3 +10,14 @@ export async function getUserStats(req, res) {
         res.status(500).json({ error: 'Internal Server Error' });
     }
 }
+
+export async function addCravingCount(req, res) {
+    try {
+        const userId = req.user.id;
+        const updatedStats = await statsServices.addCravingCount(userId);
+        res.status(201).json(updatedStats);
+    } catch (error) {
+        console.error(error);
+        res.status(500).json({ error: 'Internal Server Error' });
+    }
+}
