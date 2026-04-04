@@ -10,3 +10,15 @@ export async function getUser(userData) {
 
     return rows;
 }
+
+export async function createUser(userData) {
+    const { email, password } = userData;
+    const { rows } = await query(`
+        INSERT INTO users (email, password_hash)
+        VALUES ($1, $2)
+        RETURNING id, email, password_hash`,
+        [email, password]
+    );
+
+    return rows[0];
+}
