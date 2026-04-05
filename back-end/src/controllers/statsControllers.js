@@ -32,3 +32,14 @@ export async function addResistedCount(req, res) {
         res.status(500).json({ error: 'Internal Server Error' });
     }
 }
+
+export async function resetRecord(req, res) {
+    try {
+        const userId = req.user.id;
+        const updatedStats = await statsServices.resetRecord(userId);
+        res.status(201).json(updatedStats);
+    } catch (error) {
+        console.error(error);
+        res.status(500).json({ error: 'Internal Server Error' });
+    }
+}

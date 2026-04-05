@@ -35,3 +35,14 @@ export async function addResistedCount(userId) {
 
     return rows[0];
 }
+
+export async function resetRecord(userId) {
+    const { rows } = await query(`
+        UPDATE stats
+        SET last_violation_at = NOW()
+        WHERE user_id = $1
+        RETURNING id, user_id, last_violation_at, craving_count, resisted_count`,
+        [userId]);
+
+    return rows[0];
+}
